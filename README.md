@@ -31,7 +31,7 @@ Terraform state -> existing Azure Storage backend
 
 ## Configure
 
-Install Terraform and Azure CLI, log into your Azure subscription, and ensure the state Storage account/container already exist. The backend settings in `provider.tf` are lab-specific; replace/override them to use your own resources.
+Install Terraform and Azure CLI, log into your Azure subscription, and ensure the state Storage account/container already exist. The backend in `provider.tf` is partially configured. Supply your own existing Azure Storage backend. If managing an existing deployment, reuse its exact state account, container and key; do not migrate state without review.
 
 Copy the included example file and set your own values:
 
@@ -40,7 +40,10 @@ cp terraform.tfvars.example terraform.tfvars
 # Edit terraform.tfvars and replace all example placeholders.
 az login
 terraform fmt -recursive
-terraform init
+terraform init -backend-config="resource_group_name=YOUR_STATE_RG" \
+  -backend-config="storage_account_name=YOUR_STATE_STORAGE" \
+  -backend-config="container_name=YOUR_STATE_CONTAINER" \
+  -backend-config="key=terraform-rewrite.tfstate"
 terraform validate
 terraform plan
 # terraform apply, only after reviewing the plan
@@ -55,7 +58,7 @@ The Azure credentials declared as Terraform variables can be provided via `TF_VA
 - Current compute module creates a public IP, which increases exposure. The SSH NSG rule is scoped to a supplied CIDR but public IP deployment still needs review.
 - The subnet address is hard-coded to `10.0.1.0/24`.
 - The compute module protects the VM from accidental `terraform destroy` with `prevent_destroy`; modify carefully when intentionally cleaning up lab resources.
-- There is no CI pipeline, automated deployment or production security baseline in this repository.
+- GitHub Actions checks formatting and validates the configuration without cloud credentials (`terraform init -backend=false`). It does not run a cloud plan or apply. There is no automated deployment or production security baseline.
 
 ## Next steps
 
